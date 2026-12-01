@@ -4,6 +4,8 @@
 
 **Joy Escape** est une expérience web interactive de voyage et d'évasion côtière (Mirleft, Taghazout & côte Atlantique marocaine), combinant animations **3D au scroll (Canvas + GSAP ScrollTrigger)**, galeries immersives et formulaire de réservation sur mesure.
 
+[![Live Demo](https://img.shields.io/badge/LIVE_DEMO-joy--escape.vercel.app-2563eb?style=for-the-badge&logo=vercel&logoColor=white)](https://joy-escape.vercel.app/)
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -18,9 +20,9 @@
 
 <div align="center">
 
-<img src="assets/joy-escape-demo.gif" alt="Joy Escape — Enregistrement du site complet (preloader, scroll 3D, cartes d'expériences, galeries, section réservation)" width="100%" />
+<a href="https://joy-escape.vercel.app/"><img src="assets/joy-escape-demo.gif" alt="Joy Escape — Enregistrement du site complet (preloader, scroll 3D, cartes d'expériences, galeries, section réservation)" width="100%" /></a>
 
-<sub>Enregistrement en direct du site : preloader animé, séquences 3D pilotées par le scroll, cartes interactives, galeries et modal de réservation. <a href="assets/joy-escape-demo.webm">Télécharger / voir la vidéo HD (.webm)</a></sub>
+<sub>Enregistrement en direct du site : preloader animé, séquences 3D pilotées par le scroll, cartes interactives, galeries et modal de réservation. <a href="https://joy-escape.vercel.app/">Visiter le site (Vercel)</a> · <a href="assets/joy-escape-demo.webm">Télécharger la vidéo HD (.webm)</a></sub>
 
 </div>
 
