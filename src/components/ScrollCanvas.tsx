@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -9,33 +9,6 @@ gsap.registerPlugin(ScrollTrigger);
 const TOTAL_FRAMES = 300;
 const FRAME_PATH = (n: number) =>
   `/hero%20section%20scroll/ezgif-frame-${String(n).padStart(3, "0")}.jpg`;
-
-const STORY_SCENES = [
-  {
-    from: 60, to: 110,
-    label: "The Foundation",
-    text: "Every hull begins as raw steel. Precision-cut, shaped, and welded by master craftsmen with decades of experience.",
-    align: "right" as const,
-  },
-  {
-    from: 130, to: 180,
-    label: "The Engineering",
-    text: "Naval architects design every curve for maximum stability, fuel efficiency, and endurance across open seas.",
-    align: "left" as const,
-  },
-  {
-    from: 200, to: 248,
-    label: "The Standards",
-    text: "Every joint inspected. Every weld certified. We build to Lloyd's, DNV, and Bureau Veritas class standards.",
-    align: "right" as const,
-  },
-  {
-    from: 260, to: 299,
-    label: "The Launch",
-    text: "When a NAVIS vessel meets the water for the first time, it carries 35 years of maritime heritage.",
-    align: "left" as const,
-  },
-];
 
 function preloadImages(): Promise<HTMLImageElement[]> {
   const images: HTMLImageElement[] = new Array(TOTAL_FRAMES);
@@ -53,14 +26,12 @@ function preloadImages(): Promise<HTMLImageElement[]> {
   });
 }
 
-export default function ScrollCanvas() {
+export default function ScrollCanvas({ onOpenBooking }: { onOpenBooking?: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef({ index: 0 });
   const imagesRef = useRef<HTMLImageElement[]>([]);
-  const activeStoryRef = useRef(-1);
-  const [storyIdx, setStoryIdx] = useState(-1);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -106,7 +77,7 @@ export default function ScrollCanvas() {
       drawFrame(frameRef.current.index);
     });
 
-    // Scroll-driven frame advance
+    // Scroll-driven frame advance (NO text popups during scroll as requested)
     const st = ScrollTrigger.create({
       trigger: container,
       start: "top top",
@@ -117,12 +88,6 @@ export default function ScrollCanvas() {
         if (next !== frameRef.current.index) {
           frameRef.current.index = next;
           drawFrame(next);
-        }
-        const frame = next + 1;
-        const newIdx = STORY_SCENES.findIndex((s) => frame >= s.from && frame <= s.to);
-        if (newIdx !== activeStoryRef.current) {
-          activeStoryRef.current = newIdx;
-          setStoryIdx(newIdx);
         }
       },
     });
@@ -154,37 +119,69 @@ export default function ScrollCanvas() {
         {/* Canvas */}
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
-
         {/* Subtle left gradient for text legibility */}
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{ background: "linear-gradient(to right, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 45%, transparent 100%)" }}
+          style={{ background: "linear-gradient(to right, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 50%, transparent 100%)" }}
         />
 
         {/* Subtle bottom vignette */}
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.2) 0%, transparent 35%)" }}
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 35%)" }}
         />
 
         {/* Hero overlay — fades on scroll */}
         <div
           ref={overlayRef}
           className="absolute inset-0 flex flex-col justify-center z-10 hero-text-overlay"
-          style={{ paddingTop: "80px", paddingLeft: "6vw", paddingRight: "48%" }}
+          style={{ paddingTop: "80px", paddingLeft: "6vw", paddingRight: "45%" }}
         >
-          {/* Section label */}
-          <div className="flex items-center gap-3 mb-7">
-            <div style={{ width: 28, height: 1, background: "var(--color-blue-light)" }} />
-            <p style={{
-              color: "var(--color-blue-light)",
-              fontFamily: "var(--font-sans)",
-              fontSize: "9px",
-              letterSpacing: "0.38em",
-              textTransform: "uppercase",
-            }}>
-              Ship Manufacture
-            </p>
+          {/* Logo Mark + Agency label */}
+          <div className="flex items-center gap-3.5 mb-5">
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: "12px",
+                background: "rgba(37,99,235,0.22)",
+                border: "1px solid rgba(96,165,250,0.4)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "6px",
+                boxShadow: "0 4px 16px rgba(37,99,235,0.35)",
+              }}
+            >
+              <img
+                src="/logo-penguin.png"
+                alt="Joy Escape"
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </div>
+            <div>
+              <p style={{
+                color: "#60a5fa",
+                fontFamily: "var(--font-sans)",
+                fontSize: "10px",
+                letterSpacing: "0.3em",
+                textTransform: "uppercase",
+                fontWeight: 700,
+                margin: 0,
+              }}>
+                Joy Escape · Travel Agency
+              </p>
+              <p style={{
+                color: "rgba(240,244,255,0.5)",
+                fontFamily: "var(--font-sans)",
+                fontSize: "9px",
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+                margin: 0,
+              }}>
+                Luxury Escapes &amp; Coastal Sanctuaries
+              </p>
+            </div>
           </div>
 
           {/* Main headline */}
@@ -193,79 +190,84 @@ export default function ScrollCanvas() {
               fontFamily: "var(--font-sans)",
               fontWeight: 800,
               color: "#fff",
-              fontSize: "clamp(1.6rem, 3vw, 2.8rem)",
-              lineHeight: 1.1,
+              fontSize: "clamp(2rem, 3.8vw, 3.6rem)",
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
-              marginBottom: "1.6rem",
+              marginBottom: "1.4rem",
               textShadow: "0 2px 40px rgba(0,0,0,0.6)",
               textTransform: "uppercase",
             }}
           >
-            Built for<br />
-            the <span style={{ color: "var(--color-blue-light)" }}>Open Sea</span>
+            Escape to<br />
+            the <span style={{ color: "var(--color-blue-light)" }}>Extraordinary</span>
           </h1>
 
           {/* Rule */}
-          <div style={{ width: 48, height: 2, background: "var(--color-blue)", marginBottom: "1.4rem" }} />
+          <div style={{ width: 56, height: 2, background: "var(--color-blue)", marginBottom: "1.4rem" }} />
 
           {/* Subtitle */}
           <p
             className="hero-subtitle"
             style={{
-              color: "rgba(240,244,255,0.6)",
+              color: "rgba(240,244,255,0.7)",
               fontFamily: "var(--font-sans)",
-              fontSize: "0.8rem",
-              lineHeight: 1.85,
-              maxWidth: "340px",
+              fontSize: "0.85rem",
+              lineHeight: 1.8,
+              maxWidth: "380px",
               marginBottom: "2.4rem",
-              letterSpacing: "0.02em",
+              letterSpacing: "0.01em",
             }}
           >
-            Precision naval engineering from keel to launch.<br />
-            35 years. 250+ vessels. 42 countries.
+            Experience the untamed beauty of Mirleft, world-class Atlantic surf, private villa retreats, and bespoke voyages crafted for you.
           </p>
 
           {/* CTAs */}
-          <div className="flex gap-3 flex-wrap" style={{ marginBottom: "3rem" }}>
+          <div className="flex gap-3.5 flex-wrap" style={{ marginBottom: "3rem" }}>
             <button
+              onClick={onOpenBooking}
               className="hero-btn"
               style={{
-                padding: "13px 34px",
-                background: "var(--color-blue)",
+                padding: "14px 36px",
+                background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
                 color: "#fff",
                 fontFamily: "var(--font-sans)",
-                fontSize: "9px",
-                letterSpacing: "0.25em",
+                fontSize: "10px",
+                letterSpacing: "0.22em",
                 textTransform: "uppercase",
                 fontWeight: 700,
                 border: "none",
-                borderRadius: "6px",
+                borderRadius: "8px",
                 cursor: "pointer",
-                boxShadow: "0 4px 24px rgba(37,99,235,0.5)",
+                boxShadow: "0 4px 24px rgba(37,99,235,0.55)",
+                transition: "all 0.2s ease",
               }}
             >
-              Request a Quote
+              Book a Voyage
             </button>
-            <button
+            <a
+              href="#about"
               className="hero-btn"
               style={{
-                padding: "13px 34px",
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "14px 32px",
                 background: "rgba(255,255,255,0.06)",
                 backdropFilter: "blur(10px)",
                 WebkitBackdropFilter: "blur(10px)",
                 color: "rgba(240,244,255,0.9)",
                 fontFamily: "var(--font-sans)",
-                fontSize: "9px",
-                letterSpacing: "0.25em",
+                fontSize: "10px",
+                letterSpacing: "0.22em",
                 textTransform: "uppercase",
-                fontWeight: 500,
-                border: "1px solid rgba(240,244,255,0.2)",
-                borderRadius: "6px",
+                fontWeight: 600,
+                border: "1px solid rgba(240,244,255,0.22)",
+                borderRadius: "8px",
                 cursor: "pointer",
+                textDecoration: "none",
               }}
             >
-              Our Fleet
-            </button>
+              Discover Mirleft
+            </a>
           </div>
 
           {/* Scroll dots */}
@@ -274,63 +276,17 @@ export default function ScrollCanvas() {
               <div
                 key={i}
                 style={{
-                  width: i === 0 ? 22 : 7,
-                  height: 7,
+                  width: i === 0 ? 24 : 8,
+                  height: 6,
                   borderRadius: 99,
-                  background: i === 0 ? "var(--color-blue)" : "rgba(255,255,255,0.2)",
+                  background: i === 0 ? "var(--color-blue)" : "rgba(255,255,255,0.25)",
                 }}
               />
             ))}
           </div>
         </div>
 
-        {/* Story panels — appear during scroll */}
-        {storyIdx >= 0 && (() => {
-          const s = STORY_SCENES[storyIdx];
-          return (
-            <div
-              key={storyIdx}
-              className="absolute pointer-events-none z-20 story-panel"
-              style={{
-                bottom: "12%",
-                ...(s.align === "right" ? { right: "5vw" } : { left: "5vw" }),
-                maxWidth: "320px",
-                animation: "story-fade-in 0.6s ease forwards",
-              }}
-            >
-              <p style={{
-                color: "var(--color-blue-light)",
-                fontFamily: "var(--font-sans)",
-                fontSize: "9px",
-                letterSpacing: "0.32em",
-                textTransform: "uppercase",
-                marginBottom: "10px",
-                textAlign: s.align,
-              }}>
-                {s.label}
-              </p>
-              <div style={{
-                width: 28,
-                height: 1,
-                background: "var(--color-blue-light)",
-                opacity: 0.7,
-                marginBottom: "12px",
-                marginLeft: s.align === "right" ? "auto" : 0,
-              }} />
-              <p style={{
-                color: "rgba(240,244,255,0.9)",
-                fontFamily: "var(--font-sans)",
-                fontSize: "clamp(1rem, 1.5vw, 1.25rem)",
-                fontWeight: 600,
-                lineHeight: 1.6,
-                textAlign: s.align,
-                textShadow: "0 2px 20px rgba(0,0,0,0.6)",
-              }}>
-                {s.text}
-              </p>
-            </div>
-          );
-        })()}
+        {/* Notice: story caption popups have been removed as requested */}
       </div>
     </div>
   );

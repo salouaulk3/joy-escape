@@ -1,171 +1,85 @@
+"use client";
+
+import { useState } from "react";
 import CanvasWrapper from "@/components/CanvasWrapper";
 import Preloader from "@/components/Preloader";
 import FeatureCards from "@/components/FeatureCards";
 import ThirdCanvasWrapper from "@/components/ThirdCanvasWrapper";
 import FifthCanvasWrapper from "@/components/FifthCanvasWrapper";
-import OceanSceneWrapper from "@/components/OceanSceneWrapper";
 import NightlifeBento from "@/components/NightlifeBento";
 import PoolGallery from "@/components/PoolGallery";
 import AboutStats from "@/components/AboutStats";
+import Navbar from "@/components/Navbar";
+import BookingModal from "@/components/BookingModal";
 
 const FEATURE_CARDS = [
   {
-    label: "Craft Drinks",
-    title: "Handcrafted\nCocktails",
-    desc: "Award-winning mixologists craft every drink with precision — served poolside, at the bar, or in your suite.",
-    img: "/designed%20for%20better%20experinece/IMG_8019.JPG.jpeg",
+    label: "Sunset Gastronomy",
+    title: "Authentic\nMoroccan Dining",
+    desc: "Traditional candlelit tajines, fresh seafood and oceanfront gastronomy served overlooking sunset waves.",
+    img: "/custom/mirleft-dining.jpg",
     price: "Included",
-    priceNote: "All drinks on board",
+    priceNote: "All culinary experiences",
   },
   {
-    label: "Fine Dining",
-    title: "World-Class\nCuisine",
-    desc: "Five-star menus crafted by award-winning chefs — served with the ocean as your backdrop, every night.",
-    img: "/designed%20for%20better%20experinece/IMG_8020.JPG.jpeg",
+    label: "Private Villa",
+    title: "Mirleft Coastal\nSanctuary",
+    desc: "Infinity pools, traditional terracotta architecture and tranquil private terraces along the Atlantic cliffs.",
+    img: "/custom/mirleft-pool.jpg",
+    price: "Exclusive",
+    priceNote: "Luxury suites & villas",
+  },
+  {
+    label: "Atlantic Surf",
+    title: "Ocean Waves\n& Surf Coaching",
+    desc: "Pristine surf breaks, tailored coaching from beginners to advanced riders, and premium equipment provided.",
+    img: "/custom/surf-activity.jpg",
     price: "Included",
-    priceNote: "All dining on board",
+    priceNote: "Daily guided sessions",
   },
   {
-    label: "Chef's Table",
-    title: "The Kitchen\nExperience",
-    desc: "An intimate dining experience — watch our executive chef craft each course right before your eyes.",
-    img: "/designed%20for%20better%20experinece/IMG_8044.JPG.jpeg",
-    price: "From $120",
-    priceNote: "Per person",
-  },
-  {
-    label: "Nightlife",
-    title: "Nights That\nNever End",
-    desc: "Rooftop bars, live DJ sets, open-air dancing and handcrafted cocktails under a canopy of stars.",
-    img: "/designed%20for%20better%20experinece/IMG_8036.JPG.jpeg",
+    label: "Ocean Lounge",
+    title: "Panoramic\nCliffside Suites",
+    desc: "Floor-to-ceiling panoramic views, artisan Berber decor, and unobstructed vistas of the Atlantic horizon.",
+    img: "/custom/mirleft-ocean.png",
     price: "Included",
-    priceNote: "All entertainment",
+    priceNote: "All ocean suites",
   },
-];
-
-const FEATURES_GRID = [
-  {
-    icon: "◈",
-    title: "Control Your Build",
-    desc: "Set milestones, receive real-time alerts, and communicate directly with your project manager through your client portal.",
-  },
-  {
-    icon: "⚡",
-    title: "Fast & Reliable",
-    desc: "Data updated every shift. No delays, no bottlenecks — just accurate progress straight from the shipyard floor.",
-  },
-  {
-    icon: "◎",
-    title: "Smart Engineering",
-    desc: "Our CAD and simulation systems analyse hull designs and propose optimal solutions before a single cut is made.",
-  },
-  {
-    icon: "⬡",
-    title: "Data Security",
-    desc: "Your designs and specifications are encrypted and stored securely. We never share your data with third parties.",
-  },
-];
-
-const STATS = [
-  { value: "250+", label: "Vessels delivered worldwide" },
-  { value: "42", label: "Countries served" },
-  { value: "35 yrs", label: "Of maritime engineering" },
 ];
 
 export default function Home() {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   return (
     <main style={{ background: "var(--color-navy)" }}>
       <Preloader />
 
-      {/* ── Nav ─────────────────────────────────────────────────────── */}
-      <nav
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-14 py-4"
-        style={{
-          background: "rgba(10,14,26,0.82)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <div style={{ width: 32, height: 32, background: "var(--color-blue)", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ color: "#fff", fontSize: "14px", fontWeight: 800, fontFamily: "var(--font-sans)" }}>N</span>
-          </div>
-          <div>
-            <span style={{ color: "#fff", fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: "1rem", letterSpacing: "0.1em" }}>NAVIS</span>
-            <span style={{ color: "var(--color-ivory-400)", fontFamily: "var(--font-sans)", fontSize: "9px", letterSpacing: "0.2em", marginLeft: "8px", textTransform: "uppercase" }}>Luxury Cruises</span>
-          </div>
-        </div>
+      {/* ── Smart Hide/Show Navbar ─────────────────────────────────── */}
+      <Navbar onOpenBooking={() => setIsBookingOpen(true)} />
 
-        <ul className="hidden md:flex items-center gap-8">
-          {["Home", "Voyages", "Experience", "About", "Contact"].map((item) => (
-            <li key={item}>
-              <a href="#" className="text-[11px] uppercase tracking-[0.18em] hover:text-white transition-colors" style={{ color: "rgba(240,244,255,0.6)", fontFamily: "var(--font-sans)", fontWeight: 500 }}>
-                {item}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <button
-          className="hidden md:block px-5 py-2 text-[10px] uppercase tracking-[0.2em] transition-all hover:bg-blue-600"
-          style={{
-            background: "var(--color-blue)",
-            color: "#fff",
-            borderRadius: "6px",
-            fontFamily: "var(--font-sans)",
-            fontWeight: 600,
-            border: "none",
-            cursor: "pointer",
-          }}
-        >
-          Book a Voyage
-        </button>
-      </nav>
+      {/* ── Booking Form Modal ─────────────────────────────────────── */}
+      <BookingModal isOpen={isBookingOpen} onClose={() => setIsBookingOpen(false)} />
 
       {/* ── Hero Scroll Canvas ───────────────────────────────────────── */}
-      <CanvasWrapper />
+      <CanvasWrapper onOpenBooking={() => setIsBookingOpen(true)} />
 
-      {/* ── Ticker ──────────────────────────────────────────────────── */}
-      <div
-        className="overflow-hidden fixed bottom-0 left-0 right-0 z-50"
-        style={{ background: "var(--color-blue)", height: "34px", display: "flex", alignItems: "center" }}
-      >
-        <div className="ticker-track">
-          {[
-            "⬡  Voyages Across 60+ Destinations Worldwide",
-            "⬡  5-Star Dining & Award-Winning Chefs On Board",
-            "⬡  Infinity Pools, Rooftop Bars & Live Entertainment",
-            "⬡  All-Inclusive Luxury From $1,299 Per Person",
-            "⬡  Private Balcony Suites & Ocean-View Cabins",
-            "⬡  Voyages Across 60+ Destinations Worldwide",
-            "⬡  5-Star Dining & Award-Winning Chefs On Board",
-            "⬡  Infinity Pools, Rooftop Bars & Live Entertainment",
-            "⬡  All-Inclusive Luxury From $1,299 Per Person",
-            "⬡  Private Balcony Suites & Ocean-View Cabins",
-          ].map((text, i) => (
-            <span key={i} style={{ fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "#fff", paddingRight: "80px" }}>
-              {text}
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* Note: Blue moving ticker bar removed as requested */}
 
       {/* ── Feature Cards Row ────────────────────────────────────────── */}
-      <section style={{ background: "#ffffff", padding: "80px 0 72px" }}>
+      <section id="experience" style={{ background: "#ffffff", padding: "80px 0 72px" }}>
 
         {/* Section heading */}
         <div className="flex items-end justify-between" style={{ padding: "0 56px", marginBottom: "28px" }}>
           <div>
             <p style={{ color: "var(--color-blue)", fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 600, letterSpacing: "0.35em", textTransform: "uppercase", marginBottom: "10px" }}>
-              On Board Experience
+              Curated Escapes
             </p>
             <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: "clamp(1.6rem, 3vw, 2.4rem)", color: "#0a0e1a", lineHeight: 1.15, letterSpacing: "-0.02em" }}>
-              Everything You Need<br />At Sea
+              Everything You Need<br />At Sea &amp; On Coast
             </h2>
           </div>
-          <p style={{ color: "rgba(10,14,26,0.45)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.75, maxWidth: "300px", textAlign: "right" }}>
-            Hover over each experience to discover what makes a NAVIS voyage unlike anything else at sea.
+          <p style={{ color: "rgba(10,14,26,0.5)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.75, maxWidth: "320px", textAlign: "right" }}>
+            Hover over each experience to discover what makes a Joy Escape journey unlike anything else.
           </p>
         </div>
 
@@ -188,15 +102,15 @@ export default function Home() {
           {/* Heading */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <p style={{ color: "rgba(255,255,255,0.6)", fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 600, letterSpacing: "0.35em", textTransform: "uppercase", marginBottom: "10px" }}>
-                On Board Experience
+              <p style={{ color: "rgba(255,255,255,0.7)", fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 600, letterSpacing: "0.35em", textTransform: "uppercase", marginBottom: "10px" }}>
+                Coastal Living
               </p>
               <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)", color: "#fff", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-                Swimming Pool &amp; Drinks —<br />Enjoy the Daytime
+                Swimming Pool &amp; Sunsets —<br />Enjoy Every Moment
               </h2>
             </div>
-            <p style={{ color: "rgba(255,255,255,0.65)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.8, maxWidth: "320px" }}>
-              Unwind with handcrafted cocktails by the pool as the open sea stretches around you. Every voyage is a celebration.
+            <p style={{ color: "rgba(255,255,255,0.75)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.8, maxWidth: "340px" }}>
+              Unwind with handcrafted cocktails by the infinity pool as the Atlantic ocean stretches endlessly around you. Every voyage is a celebration.
             </p>
           </div>
 
@@ -215,14 +129,14 @@ export default function Home() {
           <div className="flex items-end justify-between">
             <div>
               <p style={{ color: "var(--color-blue-light)", fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 600, letterSpacing: "0.35em", textTransform: "uppercase", marginBottom: "10px" }}>
-                On Board Dining
+                Gastronomy &amp; Flavours
               </p>
               <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: "clamp(1.8rem, 3.5vw, 2.8rem)", color: "#fff", lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-                Fine Dining at Sea
+                Fine Dining at Sea &amp; Coast
               </h2>
             </div>
-            <p style={{ color: "rgba(240,244,255,0.4)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.8, maxWidth: "300px", textAlign: "right" }}>
-              World-class cuisine crafted by top chefs — served as the ocean stretches endlessly around you.
+            <p style={{ color: "rgba(240,244,255,0.45)", fontFamily: "var(--font-sans)", fontSize: "0.82rem", lineHeight: 1.8, maxWidth: "300px", textAlign: "right" }}>
+              World-class cuisine crafted with fresh local ingredients — served as the ocean stretches endlessly around you.
             </p>
           </div>
         </div>
@@ -259,36 +173,35 @@ export default function Home() {
 
       </section>
 
-      {/* ── Nightlife Experience — Bento Grid ───────────────────────── */}
-      <section style={{ background: "#07090f", padding: "80px 56px 80px" }}>
+      {/* ── Activities & Nightlife Bento ───────────────────────────── */}
+      <section id="activities" style={{ background: "#07090f", padding: "80px 56px 80px" }}>
 
         {/* Heading */}
         <div style={{ marginBottom: "44px", display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
           <div>
             <p style={{ color: "#a78bfa", fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 600, letterSpacing: "0.4em", textTransform: "uppercase", marginBottom: "10px" }}>
-              On Board Experience
+              Ocean Adventures &amp; Nights
             </p>
             <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 900, fontSize: "clamp(2rem, 4vw, 3.2rem)", color: "#fff", lineHeight: 1.05, letterSpacing: "-0.03em" }}>
-              The Day Is Yours
+              Surf, Sound &amp; Sanctuaries
             </h2>
           </div>
-          <p style={{ color: "rgba(200,200,255,0.35)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", lineHeight: 1.8, maxWidth: "280px", textAlign: "right" }}>
-            DJ sets, rooftop parties, live music, curated drinks — every night at sea is an event.
+          <p style={{ color: "rgba(200,200,255,0.45)", fontFamily: "var(--font-sans)", fontSize: "0.8rem", lineHeight: 1.8, maxWidth: "300px", textAlign: "right" }}>
+            World-class surf sessions, rooftop parties, curated drinks — every day and night is an adventure.
           </p>
         </div>
 
         <NightlifeBento />
       </section>
 
-
-      {/* ── About & Stats ───────────────────────────────────────────── */}
-      <AboutStats />
+      {/* ── About & Stats (Mirleft Ocean View) ────────────────────────── */}
+      <AboutStats onOpenBooking={() => setIsBookingOpen(true)} />
 
       {/* ── Third Section Scroll ─────────────────────────────────────── */}
       <ThirdCanvasWrapper />
 
       {/* ── Plan Your Visit ──────────────────────────────────────────── */}
-      <section style={{ background: "#ffffff", padding: "80px 56px 80px" }}>
+      <section id="plan" style={{ background: "#ffffff", padding: "80px 56px 80px" }}>
 
         {/* Top info row */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "40px", paddingBottom: "56px", borderBottom: "1px solid rgba(0,0,0,0.1)" }}>
@@ -296,28 +209,28 @@ export default function Home() {
           <div>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(0,0,0,0.35)", marginBottom: "10px" }}>Departures</p>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.88rem", color: "#111", lineHeight: 1.75 }}>
-              Year-round sailings<br />7, 10 & 14 night voyages<br />Private charters available
+              Year-round departures<br />Mirleft, Taghazout &amp; Atlantic Coast<br />Custom private escapes
             </p>
           </div>
 
           <div>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(0,0,0,0.35)", marginBottom: "10px" }}>Home Port</p>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(0,0,0,0.35)", marginBottom: "10px" }}>Headquarters</p>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.88rem", color: "#111", lineHeight: 1.75 }}>
-              NAVIS Terminal, Pier 7<br />International Cruise Harbour<br />Port City — 560001
+              Joy Escape Travel Agency<br />Atlantic Coastal Way<br />Mirleft / Casablanca, Morocco
             </p>
           </div>
 
           <div>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(0,0,0,0.35)", marginBottom: "10px" }}>Reservations</p>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.88rem", color: "#111", lineHeight: 1.75 }}>
-              +91 98765 43210<br />voyages@navis.in
+              +212 600 000000<br />contact@joyescape.com
             </p>
           </div>
 
           <div>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "9px", fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(0,0,0,0.35)", marginBottom: "10px" }}>Inclusions</p>
             <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.88rem", color: "rgba(0,0,0,0.5)", lineHeight: 1.75 }}>
-              All dining, entertainment & onboard activities included. Shore excursions available.
+              All accommodation, surf guidance, culinary tastings &amp; private transfers included.
             </p>
           </div>
 
@@ -326,42 +239,66 @@ export default function Home() {
         {/* Big CTA card */}
         <div style={{ position: "relative", borderRadius: "24px", overflow: "hidden", height: "440px", marginTop: "40px" }}>
           <img
-            src="/designed%20for%20better%20experinece/IMG_8041.JPG.jpeg"
-            alt="Ship"
-            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 70%" }}
+            src="/custom/mirleft-pool.jpg"
+            alt="Joy Escape Mirleft Villa"
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 60%" }}
           />
-          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.18)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.35)" }} />
 
           {/* Text */}
-          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 600, letterSpacing: "0.4em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", marginBottom: "14px" }}>
-              Get Started
+          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "20px" }}>
+            <div style={{
+              width: "56px",
+              height: "56px",
+              borderRadius: "14px",
+              background: "rgba(255,255,255,0.15)",
+              backdropFilter: "blur(12px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: "16px",
+              padding: "8px",
+            }}>
+              <img
+                src="/logo-penguin.png"
+                alt="Joy Escape"
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            </div>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 700, letterSpacing: "0.4em", textTransform: "uppercase", color: "#93c5fd", marginBottom: "12px" }}>
+              Joy Escape · Travel Agency
             </p>
             <h2 style={{ fontFamily: "var(--font-sans)", fontWeight: 900, fontSize: "clamp(2.2rem, 5vw, 4rem)", color: "#fff", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "12px" }}>
-              Set Sail With NAVIS
+              Set Sail With Joy Escape
             </h2>
-            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.9rem", color: "rgba(255,255,255,0.5)", marginBottom: "32px" }}>
-              Reserve your cabin and begin your luxury voyage at sea
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.95rem", color: "rgba(255,255,255,0.8)", marginBottom: "32px", maxWidth: "460px" }}>
+              Reserve your coastal sanctuary and begin your luxury voyage at sea and beyond
             </p>
-            <button style={{
-              background: "#fff",
-              color: "#0a0e1a",
-              border: "none",
-              borderRadius: "10px",
-              padding: "14px 36px",
-              fontFamily: "var(--font-sans)",
-              fontSize: "10px",
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              cursor: "pointer",
-            }}>
+            <button
+              onClick={() => setIsBookingOpen(true)}
+              style={{
+                background: "#fff",
+                color: "#0a0e1a",
+                border: "none",
+                borderRadius: "10px",
+                padding: "15px 38px",
+                fontFamily: "var(--font-sans)",
+                fontSize: "10.5px",
+                fontWeight: 700,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                cursor: "pointer",
+                boxShadow: "0 6px 30px rgba(0,0,0,0.4)",
+                transition: "transform 0.2s ease",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+            >
               Book a Voyage
             </button>
           </div>
         </div>
       </section>
-
 
     </main>
   );

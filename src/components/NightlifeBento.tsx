@@ -29,9 +29,9 @@ const CARDS = [
     objectPosition: "center bottom",
   },
   {
-    img: "/designed%20for%20better%20experinece/50d89a6f2d4183e0c3ec3dbfec284390.jpg",
-    label: "Sea Views",
-    desc: "Every corner of the ship frames a breathtaking panorama.",
+    img: "/custom/surf-activity.jpg",
+    label: "Surf",
+    desc: "Catch world-class Atlantic waves with private coaching and gear along scenic breaks.",
     objectPosition: "center center",
   },
   {

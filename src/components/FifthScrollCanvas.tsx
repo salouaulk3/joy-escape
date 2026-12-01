@@ -6,34 +6,34 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TOTAL_FRAMES = 300;
+const TOTAL_FRAMES = 240;
 const FRAME_PATH = (n: number) =>
-  `/hero%20section%20scroll/ezgif-frame-${String(n).padStart(3, "0")}.jpg`;
+  `/frames/villa/${String(n).padStart(4, "0")}.jpg`;
 
 const STORY_SCENES = [
   {
-    from: 1, to: 70,
+    from: 1, to: 59,
     label: "The Design",
     heading: "Every Line\nHas Purpose",
     text: "From the first sketch to the final blueprint — every curve, deck, and detail is designed with intention and precision.",
     align: "left" as const,
   },
   {
-    from: 80, to: 150,
+    from: 60, to: 119,
     label: "The Build",
     heading: "Steel Meets\nMastery",
     text: "Thousands of hours of skilled craftsmanship, forging raw material into a vessel built to endure decades at sea.",
     align: "right" as const,
   },
   {
-    from: 160, to: 225,
+    from: 120, to: 178,
     label: "The Interior",
     heading: "Luxury\nDown to Detail",
     text: "Hand-selected materials, bespoke furnishings, and lighting designed to match the mood of every moment on board.",
     align: "left" as const,
   },
   {
-    from: 235, to: 300,
+    from: 179, to: 240,
     label: "The Delivery",
     heading: "Ready for\nOpen Water",
     text: "After rigorous sea trials and final certification, your vessel is delivered — on time, to specification, for life.",
@@ -41,20 +41,43 @@ const STORY_SCENES = [
   },
 ];
 
-function preloadImages(): Promise<HTMLImageElement[]> {
-  const images: HTMLImageElement[] = new Array(TOTAL_FRAMES);
-  let loaded = 0;
-  return new Promise((resolve) => {
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      const img = new Image();
-      img.src = FRAME_PATH(i + 1);
-      img.onload = img.onerror = () => {
-        loaded++;
-        if (loaded === TOTAL_FRAMES) resolve(images);
-      };
-      images[i] = img;
+function buildCoarseToFineOrder(total: number): number[] {
+  const order: number[] = [];
+  const seen = new Uint8Array(total);
+  for (const step of [8, 4, 2, 1]) {
+    for (let i = 0; i < total; i += step) {
+      if (!seen[i]) {
+        seen[i] = 1;
+        order.push(i);
+      }
     }
-  });
+  }
+  return order;
+}
+
+function preloadImages(
+  images: HTMLImageElement[],
+  onFrameLoad: (index: number) => void,
+  cancelled: { current: boolean }
+) {
+  const order = buildCoarseToFineOrder(TOTAL_FRAMES);
+  let cursor = 0;
+  const concurrency = 6;
+
+  function next() {
+    if (cancelled.current || cursor >= order.length) return;
+    const idx = order[cursor++];
+    const img = new Image();
+    img.onload = () => {
+      images[idx] = img;
+      if (!cancelled.current) onFrameLoad(idx);
+      next();
+    };
+    img.onerror = () => next();
+    img.src = FRAME_PATH(idx + 1);
+  }
+
+  for (let i = 0; i < concurrency; i++) next();
 }
 
 export default function FifthScrollCanvas() {
@@ -73,17 +96,27 @@ export default function FifthScrollCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const cancelled = { current: false };
+
     function resize() {
       if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
       drawFrame(frameRef.current.index);
     }
 
     function drawFrame(index: number) {
       if (!canvas || !ctx) return;
-      const img = imagesRef.current[index];
-      if (!img?.complete || !img.naturalWidth) return;
+      let img: HTMLImageElement | undefined;
+      for (let i = index; i >= 0; i--) {
+        const candidate = imagesRef.current[i];
+        if (candidate?.complete && candidate.naturalWidth) {
+          img = candidate;
+          break;
+        }
+      }
+      if (!img) return;
       const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
       const w = img.naturalWidth * scale;
       const h = img.naturalHeight * scale;
@@ -94,17 +127,16 @@ export default function FifthScrollCanvas() {
     window.addEventListener("resize", resize);
     resize();
 
-    const firstImg = new Image();
-    firstImg.src = FRAME_PATH(1);
-    firstImg.onload = () => {
-      imagesRef.current[0] = firstImg;
-      drawFrame(0);
-    };
-
-    preloadImages().then((images) => {
-      imagesRef.current = images;
-      drawFrame(frameRef.current.index);
-    });
+    imagesRef.current = new Array(TOTAL_FRAMES);
+    preloadImages(
+      imagesRef.current,
+      (loadedIdx) => {
+        if (loadedIdx <= frameRef.current.index) {
+          drawFrame(frameRef.current.index);
+        }
+      },
+      cancelled
+    );
 
     const st = ScrollTrigger.create({
       trigger: container,
@@ -112,7 +144,7 @@ export default function FifthScrollCanvas() {
       end: "bottom bottom",
       scrub: 0.6,
       onUpdate(self) {
-        const next = Math.min(TOTAL_FRAMES - 1, Math.floor(self.progress * (TOTAL_FRAMES - 1)));
+        const next = Math.min(TOTAL_FRAMES - 1, Math.round(self.progress * (TOTAL_FRAMES - 1)));
         if (next !== frameRef.current.index) {
           frameRef.current.index = next;
           drawFrame(next);
@@ -126,7 +158,16 @@ export default function FifthScrollCanvas() {
       },
     });
 
+    const ro = new ResizeObserver(() => {
+      ScrollTrigger.refresh();
+    });
+    ro.observe(document.body);
+    const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+
     return () => {
+      cancelled.current = true;
+      window.clearTimeout(refreshId);
+      ro.disconnect();
       window.removeEventListener("resize", resize);
       st.kill();
     };
@@ -159,7 +200,7 @@ export default function FifthScrollCanvas() {
               letterSpacing: "0.42em",
               textTransform: "uppercase",
             }}>
-              NAVIS Craftsmanship
+              Joy Escape Craftsmanship
             </p>
             <div style={{ width: 32, height: 1, background: "rgba(255,255,255,0.4)" }} />
           </div>

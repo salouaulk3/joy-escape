@@ -3,8 +3,8 @@ import type { Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NAVIS — Ship Manufacture",
-  description: "Precision engineering, global maritime standards. Building the future of the seas.",
+  title: "Joy Escape — Travel Agency & Luxury Escapes",
+  description: "Joy Escape Travel Agency: Luxury ocean voyages, coastal retreats in Mirleft, surf expeditions, and tailor-made journeys.",
 };
 
 export const viewport: Viewport = {
